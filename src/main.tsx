@@ -11,3 +11,9 @@ createRoot(document.getElementById('root')!).render(
     </ShopProvider>
   </React.StrictMode>,
 )
+
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch((error: unknown) => {
+    console.error('Image cache service worker registration failed:', error)
+  })
+}

@@ -543,7 +543,7 @@ export function CartDrawer() {
                 <ul className="flex-1 divide-y divide-forest/10 overflow-y-auto px-5 sm:px-6">
                   {lines.map(({ product, qty, key, variantLabel, presentationLabel }) => (
                     <li key={key} className="flex gap-4 py-5">
-                      <img src={product.image} alt={product.imageAlt} className="size-20 shrink-0 object-cover sm:size-24" />
+                      <img src={product.image} alt={product.imageAlt} loading="lazy" decoding="async" className="size-20 shrink-0 object-cover sm:size-24" />
                       <div className="flex min-w-0 flex-1 flex-col">
                         <div className="flex items-start justify-between gap-2">
                           <h3 className="font-serif text-xl leading-tight text-forest">{product.name}</h3>
@@ -582,7 +582,7 @@ function ShopCard({ product, onOpen }: { product: Product; onOpen: () => void })
   return (
     <article className="group flex min-w-0 gap-3 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-forest/10 transition hover:shadow-md sm:gap-5 sm:p-4">
       <button onClick={onOpen} className="relative aspect-square w-24 shrink-0 overflow-hidden rounded-xl bg-blush/30 text-left sm:w-32 md:w-40" aria-label={`View ${product.name}`}>
-        {product.image && <img src={product.image} alt={product.imageAlt} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />}
+        {product.image && <img src={product.image} alt={product.imageAlt} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />}
         {product.tag && <span className="absolute left-1.5 top-1.5 rounded-full bg-ivory/90 px-2 py-1 text-[0.55rem] font-bold uppercase tracking-wider text-forest backdrop-blur sm:left-2 sm:top-2 sm:text-[0.65rem]">{product.tag}</span>}
         {product.stock !== null && product.stock > 0 && product.stock <= 5 && <span className="absolute inset-x-1 bottom-1 rounded-full bg-rose px-1.5 py-1 text-[0.5rem] font-bold uppercase leading-tight text-ivory sm:inset-x-2 sm:bottom-2 sm:px-2 sm:text-[0.65rem]">Only {product.stock} left</span>}
       </button>
@@ -621,9 +621,8 @@ function ProductModal({ product, onClose }: { product: Product; onClose: () => v
   const { add } = useCart();
   const [qty, setQty] = useState(1);
   const [variantId, setVariantId] = useState(product.variants[0].id);
-  const [presentationId, setPresentationId] = useState(product.presentations[0].id);
   const variant = product.variants.find((option) => option.id === variantId) ?? product.variants[0];
-  const presentation = product.presentations.find((option) => option.id === presentationId) ?? product.presentations[0];
+  const presentation = product.presentations[0];
   const price = variant.price;
   const variantUnavailable = variant.available === false;
 
@@ -642,7 +641,7 @@ function ProductModal({ product, onClose }: { product: Product; onClose: () => v
       <div className="absolute inset-0 bg-forest/60 backdrop-blur-sm" onClick={onClose} />
       <div className="relative grid max-h-[92dvh] w-full max-w-4xl overflow-y-auto rounded-t-3xl bg-ivory sm:rounded-3xl md:grid-cols-2">
         <button aria-label="Close" onClick={onClose} className="absolute right-4 top-4 z-10 grid size-10 place-items-center rounded-full bg-ivory/90 text-forest"><Ico name="close" className="size-4" /></button>
-        {product.image && <img src={product.image} alt={product.imageAlt} className="h-64 w-full object-cover md:h-full md:min-h-[32rem]" />}
+        {product.image && <img src={product.image} alt={product.imageAlt} loading="lazy" decoding="async" className="h-64 w-full object-cover md:h-full md:min-h-[32rem]" />}
         <div className="flex flex-col p-6 sm:p-10">
           <p className="eyebrow">{product.category}</p>
           <h2 className="mt-3 font-serif text-4xl leading-none text-forest sm:text-5xl">{product.name}</h2>
@@ -650,23 +649,14 @@ function ProductModal({ product, onClose }: { product: Product; onClose: () => v
           <p className="mt-4 leading-7 text-charcoal/65">{product.description}</p>
           <p className="mt-3 text-sm text-charcoal/50">{product.ingredients} · {product.palette}</p>
           {product.seasonNote && <p className="mt-3 rounded-xl bg-sage/15 px-4 py-3 text-sm text-forest">{product.seasonNote}</p>}
-          <div className="mt-5 grid gap-3 sm:grid-cols-2">
+          <div className="mt-5">
             <label className="field"><span>Size</span>
               <select value={variantId} onChange={(event) => setVariantId(Number(event.target.value))}>
                 {product.variants.map((option) => <option key={option.id} value={option.id} disabled={option.available === false}>{option.label} · {money(option.price)}{option.available === false ? " · Unavailable" : ""}</option>)}
               </select>
             </label>
-            <label className="field"><span>Presentation</span>
-              <select value={presentationId} onChange={(event) => setPresentationId(event.target.value)}>
-                {product.presentations.map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}
-              </select>
-            </label>
           </div>
           <p className="mt-3 text-xs text-charcoal/50">Occasions: {product.occasions.join(", ")}</p>
-          <ul className="mt-5 space-y-2 text-sm text-charcoal/65">
-            <li className="flex items-center gap-2"><Ico name="truck" className="size-4 shrink-0 text-gold" /> Delivery options at checkout</li>
-            <li className="flex items-center gap-2"><Ico name="lock" className="size-4 shrink-0 text-gold" /> Order and payment status updates</li>
-          </ul>
           <div className="mt-auto flex items-center gap-3 pt-7">
             <QtyStepper qty={qty} max={product.stock ?? Number.MAX_SAFE_INTEGER} onChange={(q) => setQty(Math.max(1, q))} />
             <Btn disabled={product.stock === 0 || variantUnavailable} onClick={() => { add(product.id, qty, { price, variantId, variantLabel: variant.label, presentation: presentation.id, presentationLabel: presentation.label }); onClose(); }} className="flex-1 !px-4">
@@ -731,7 +721,7 @@ export function ShopPage() {
       <section className="py-8 sm:py-12">
         <div className="mx-auto max-w-7xl px-5 lg:px-8">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0 lg:pb-0">
+            <div className="-mx-5 flex flex-wrap gap-2 px-5 lg:mx-0 lg:px-0">
               {CATEGORIES.map((c) => (
                 <button key={c} onClick={() => setCategory(c)} className={`shrink-0 rounded-full px-5 py-2.5 text-sm transition ${category === c ? "bg-forest text-ivory" : "bg-sage/20 text-charcoal/60 hover:bg-sage/40"}`}>{c}</button>
               ))}
@@ -746,8 +736,8 @@ export function ShopPage() {
                 <span className="sr-only">Sort by</span>
                 <select value={sort} onChange={(e) => setSort(e.target.value)} className="h-full rounded-full border border-forest/15 bg-transparent px-4 py-3 text-base focus:border-gold sm:px-5 sm:text-sm">
                   <option value="featured">Featured</option>
-                  <option value="low">Price ↑</option>
-                  <option value="high">Price ↓</option>
+                  <option value="low">Lowest to highest</option>
+                  <option value="high">Highest to lowest</option>
                 </select>
               </label>
             </div>
@@ -771,9 +761,6 @@ export function ShopPage() {
             </div>
           )}
 
-          <div className="mt-14 rounded-2xl bg-blush/20 px-6 py-5 text-center text-sm text-charcoal/70">
-            <strong className="text-forest">Delivery options are calculated at checkout</strong> · Payment confirmation is updated by our team
-          </div>
         </div>
       </section>
 
@@ -1458,7 +1445,7 @@ function CheckoutForm({ user }: { user: User }) {
             <ul className="mt-4 divide-y divide-forest/10">
               {lines.map(({ product, qty, key, variantLabel, presentationLabel }) => (
                 <li key={key} className="flex gap-4 py-4">
-                  <img src={product.image} alt={product.imageAlt} className="size-16 shrink-0 object-cover" />
+                  <img src={product.image} alt={product.imageAlt} loading="lazy" decoding="async" className="size-16 shrink-0 object-cover" />
                   <div className="min-w-0 flex-1">
                     <p className="font-serif text-lg leading-tight text-forest">{product.name}</p>
                     <p className="mt-1 text-xs text-charcoal/50">{variantLabel} · {presentationLabel}</p>

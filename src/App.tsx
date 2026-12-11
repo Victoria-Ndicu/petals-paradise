@@ -143,7 +143,7 @@ function ProductCard({ product }: { product: Product }) {
   return (
     <article className="group flex min-w-0 items-center gap-3 rounded-xl bg-white p-3 shadow-sm ring-1 ring-forest/10 sm:block sm:rounded-none sm:bg-transparent sm:p-0 sm:shadow-none sm:ring-0">
       <div className="relative size-24 shrink-0 overflow-hidden rounded-lg bg-blush/30 sm:aspect-[4/5] sm:size-auto sm:rounded-none">
-        <img src={product.image} alt={product.imageAlt} loading="lazy" className="h-full w-full object-cover transition duration-700 sm:group-hover:scale-105" />
+        <img src={product.image} alt={product.imageAlt} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 sm:group-hover:scale-105" />
         {product.tag && <span className="absolute left-1 top-1 rounded-full bg-ivory/90 px-1.5 py-1 text-[0.5rem] font-bold uppercase tracking-wider text-forest backdrop-blur sm:left-4 sm:top-4 sm:px-3 sm:py-1.5 sm:text-[0.65rem] sm:tracking-[0.18em]">{product.tag}</span>}
         <button aria-label={`Save ${product.name}`} className="absolute right-2 top-2 hidden size-10 place-items-center rounded-full bg-ivory/90 text-forest transition hover:bg-white sm:grid"><Icon name="heart" className="size-4" /></button>
       </div>
@@ -162,7 +162,7 @@ function GiftAddOnCard({ product, decorative = false }: { product: Product; deco
   return (
     <a href="#/shop" tabIndex={decorative ? -1 : undefined} className="flex w-64 shrink-0 items-center gap-3 rounded-xl border border-forest/10 bg-white p-3 transition hover:border-gold/60 hover:shadow-sm sm:w-auto">
       {product.image
-        ? <img src={product.image} alt={product.imageAlt} loading="lazy" className="size-16 shrink-0 rounded-lg object-cover" />
+        ? <img src={product.image} alt={product.imageAlt} loading="lazy" decoding="async" className="size-16 shrink-0 rounded-lg object-cover" />
         : <span className="grid size-16 shrink-0 place-items-center rounded-lg bg-blush/20 font-serif text-xl text-forest" aria-hidden="true">P</span>}
       <span className="min-w-0 flex-1">
         <span className="block text-[0.6rem] font-bold uppercase tracking-[0.14em] text-rose-dark">Gift or card</span>
@@ -206,7 +206,7 @@ function ServiceDetail({ slug }: { slug: string }) {
           <div className="mt-10 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
             {service.flowers.map((flower) => (
               <article key={flower.title} className="overflow-hidden rounded-2xl bg-white shadow-sm">
-                <img src={flower.image} alt={flower.title} className="aspect-[4/3] w-full object-cover" />
+                <img src={flower.image} alt={flower.title} loading="lazy" decoding="async" className="aspect-[4/3] w-full object-cover" />
                 <div className="p-6">
                   <h3 className="font-serif text-2xl text-forest">{flower.title}</h3>
                   <p className="mt-2 text-sm leading-6 text-charcoal/60">{flower.description}</p>
@@ -232,7 +232,7 @@ function App() {
   const [inquiryState, setInquiryState] = useState<{ kind: "success" | "error"; message: string; fields?: Record<string, string> } | null>(null);
   const [inquirySubmitting, setInquirySubmitting] = useState(false);
   const route = useHashRoute();
-  const inShop = isShopRoute(route);
+  const inShop = isShopRoute(route) || route === "/";
 
   async function submitInquiry(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -257,8 +257,12 @@ function App() {
     }
   }
 
-  const nav = ["Shop", "Services", "About", "Contact"];
-  const navHref = (item: string) => (item === "Shop" ? "#/shop" : `#${item.toLowerCase().replace(" ", "-")}`);
+  const nav = ["Home", "Shop", "Services", "About", "Contact"];
+  const navHref = (item: string) => item === "Home"
+    ? "#/home"
+    : item === "Shop"
+      ? "#/shop"
+      : `#${item.toLowerCase().replace(" ", "-")}`;
 
   const partners = [
     { name: "ENZA HOTEL", href: undefined, style: "font-sans font-bold tracking-[0.24em]" },
@@ -277,37 +281,34 @@ function App() {
       window.scrollTo({ top: 0 });
       return;
     }
-    if (inShop || !route || route === "/") return;
+    if (inShop || !route || route === "/" || route === "/home") return;
     const t = setTimeout(() => document.getElementById(route)?.scrollIntoView(), 50);
     return () => clearTimeout(t);
   }, [route, inShop]);
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-ivory text-charcoal">
-      <div className="sticky top-0 z-50 bg-forest px-5 py-2.5 text-center text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-ivory/90">Thoughtful flowers, delivered across Nairobi</div>
-      <header className="relative z-40 border-b border-forest/10 bg-ivory/95 backdrop-blur">
-        <div className="mx-auto flex h-20 max-w-7xl items-center justify-between bg-white px-5 lg:px-8">
+      <div className="bg-forest px-5 py-2 text-center text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-ivory/90">Thoughtful flowers, delivered across Nairobi</div>
+      <header className="sticky top-0 z-40 border-b border-forest/10 bg-ivory/95 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between bg-white px-5 sm:h-20 lg:px-8">
           <button aria-label="Open menu" onClick={() => setMenuOpen(true)} className="text-forest lg:hidden"><Icon name="menu" /></button>
-          <a href="#" className="flex items-center gap-3 text-forest">
+          <a href="#/home" className="flex items-center gap-3 text-forest">
             <LogoMark />
-            <span><strong className="block font-serif text-xl font-semibold leading-none tracking-wide">PETALS PARADISE</strong><small className="mt-1 block border border-black bg-white text-[0.52rem] font-bold uppercase tracking-[0.35em] text-charcoal/55 shadow-[0_4px_4px_rgba(0,0,0,0.25)]">Nairobi Florist</small></span>
+            <span><strong className="block font-serif text-lg font-semibold leading-none tracking-wide sm:text-xl">PETALS PARADISE</strong><small className="mt-1 block text-[0.52rem] font-bold uppercase tracking-[0.3em] text-charcoal/55">Nairobi Florist</small></span>
           </a>
           <nav className="hidden items-center gap-8 lg:flex">
             {nav.map((item) => <a key={item} href={navHref(item)} className="text-sm font-medium text-charcoal/70 transition hover:text-forest">{item}</a>)}
           </nav>
           <div className="flex items-center gap-2">
-            <a href={`tel:${CONTACT_PHONE}`} aria-label="Call Petals Paradise" className="hidden size-10 place-items-center rounded-full text-forest transition hover:bg-sage/20 sm:grid"><Icon name="call" className="size-4" /></a>
             <AccountButton className="hidden sm:grid" />
             <CartButton />
-            <ButtonLink href={`https://wa.me/${WHATSAPP_PHONE}`} className="hidden sm:inline-flex"><Icon name="whatsapp" className="size-4" /> Order flowers</ButtonLink>
           </div>
         </div>
       </header>
 
       {menuOpen && <div className="fixed inset-0 z-50 bg-forest p-6 text-ivory lg:hidden">
-        <div className="flex items-center justify-between"><span className="flex items-center gap-3 font-serif text-2xl"><LogoMark /> PETALS PARADISE</span><button onClick={() => setMenuOpen(false)} aria-label="Close menu"><Icon name="close" /></button></div>
+        <div className="flex items-center justify-between"><a onClick={() => setMenuOpen(false)} href="#/home" className="flex items-center gap-3 font-serif text-2xl"><LogoMark /> PETALS PARADISE</a><button onClick={() => setMenuOpen(false)} aria-label="Close menu"><Icon name="close" /></button></div>
         <nav className="mt-20 flex flex-col gap-7">{nav.map((item) => <a onClick={() => setMenuOpen(false)} key={item} href={navHref(item)} className="font-serif text-4xl text-ivory/90">{item}</a>)}<a onClick={() => setMenuOpen(false)} href="#/account" className="font-serif text-4xl text-ivory/90">My account</a></nav>
-        <ButtonLink href={`https://wa.me/${WHATSAPP_PHONE}`} variant="light" className="mt-12 w-full"><Icon name="whatsapp" /> Order on WhatsApp</ButtonLink>
       </div>}
 
       <main>
@@ -318,7 +319,7 @@ function App() {
         ) : (
           <>
             <section className="relative isolate flex min-h-[calc(100svh-7rem)] items-center overflow-hidden bg-forest">
-              <img src={images.hero} alt="Pink and white floral bouquet by Petals Paradise" className="pointer-events-none absolute inset-0 -z-10 h-full w-full object-cover" />
+              <img src={images.hero} alt="Pink and white floral bouquet by Petals Paradise" loading="eager" decoding="async" className="pointer-events-none absolute inset-0 -z-10 h-full w-full object-cover" />
               <div className="absolute inset-0 -z-10 bg-forest/60" />
               <div className="mx-auto w-full max-w-7xl px-5 py-16 text-center text-ivory sm:py-20 lg:px-8 lg:py-24">
                 <div className="mx-auto max-w-6xl">
@@ -365,15 +366,15 @@ function App() {
                   <div><p className="eyebrow !text-gold">Beyond the bouquet</p><h2 className="mt-2 font-serif text-3xl leading-tight sm:mt-3 sm:text-6xl">Floral care for spaces and celebrations.</h2><p className="mt-3 text-sm leading-6 text-ivory/60 sm:mt-6 sm:text-base sm:leading-7">Thoughtful floral design for homes, offices, gatherings and special occasions.</p><ButtonLink href="#contact" variant="light" className="mt-4 !px-4 !py-2.5 text-xs sm:mt-8 sm:!px-6 sm:!py-3.5 sm:text-sm">Request a quote <Icon name="arrow" className="size-4" /></ButtonLink></div>
                   <div className="grid gap-2.5 sm:grid-cols-2 sm:gap-5">
                     <article className="group flex overflow-hidden rounded-xl bg-ivory/5 sm:block sm:rounded-2xl">
-                      <div className="h-24 w-24 shrink-0 overflow-hidden sm:h-48 sm:w-auto"><img src={images.florist} alt="Florist maintaining a flower arrangement" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" /></div>
+                      <div className="h-24 w-24 shrink-0 overflow-hidden sm:h-48 sm:w-auto"><img src={images.florist} alt="Florist maintaining a flower arrangement" loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" /></div>
                       <div className="min-w-0 p-3 sm:p-7"><span className="text-[0.58rem] font-bold uppercase tracking-[0.12em] text-gold sm:text-xs sm:tracking-[0.2em]">01 · Ongoing care</span><h3 className="mt-1 font-serif text-lg leading-tight sm:mt-3 sm:text-3xl">Flower maintenance</h3><p className="mt-1 line-clamp-2 text-xs leading-4 text-ivory/55 sm:mt-3 sm:text-sm sm:leading-6">Regular styling, refreshing and care for flowers in your home, office, hotel or restaurant.</p><a href="#/services/flower-maintenance" className="mt-2 inline-flex items-center gap-1 text-xs font-semibold sm:mt-6 sm:gap-2 sm:text-sm">Explore service <Icon name="arrow" className="size-3.5 sm:size-4" /></a></div>
                     </article>
                     <article className="group flex overflow-hidden rounded-xl bg-ivory/5 sm:block sm:translate-y-8 sm:rounded-2xl">
-                      <div className="h-24 w-24 shrink-0 overflow-hidden sm:h-48 sm:w-auto"><img src={images.event} alt="Elegant event table decorated with flowers" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" /></div>
+                      <div className="h-24 w-24 shrink-0 overflow-hidden sm:h-48 sm:w-auto"><img src={images.event} alt="Elegant event table decorated with flowers" loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" /></div>
                       <div className="min-w-0 p-3 sm:p-7"><span className="text-[0.58rem] font-bold uppercase tracking-[0.12em] text-gold sm:text-xs sm:tracking-[0.2em]">02 · Bespoke design</span><h3 className="mt-1 font-serif text-lg leading-tight sm:mt-3 sm:text-3xl">Events & décor</h3><p className="mt-1 line-clamp-2 text-xs leading-4 text-ivory/55 sm:mt-3 sm:text-sm sm:leading-6">From bridal florals to baby showers, birthday parties and tablescapes, we design every detail around your story.</p><a href="#/services/events-decor" className="mt-2 inline-flex items-center gap-1 text-xs font-semibold sm:mt-6 sm:gap-2 sm:text-sm">Explore service <Icon name="arrow" className="size-3.5 sm:size-4" /></a></div>
                     </article>
                     <article className="group flex overflow-hidden rounded-xl bg-ivory/5 sm:block sm:rounded-2xl">
-                      <div className="h-24 w-24 shrink-0 overflow-hidden sm:h-48 sm:w-auto"><img src={images.funeralHeart} alt="Heart-shaped white funeral flower tribute" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" /></div>
+                      <div className="h-24 w-24 shrink-0 overflow-hidden sm:h-48 sm:w-auto"><img src={images.funeralHeart} alt="Heart-shaped white funeral flower tribute" loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" /></div>
                       <div className="min-w-0 p-3 sm:p-7"><span className="text-[0.58rem] font-bold uppercase tracking-[0.12em] text-gold sm:text-xs sm:tracking-[0.2em]">03 · With care</span><h3 className="mt-1 font-serif text-lg leading-tight sm:mt-3 sm:text-3xl">Funeral & sympathy flowers</h3><p className="mt-1 line-clamp-2 text-xs leading-4 text-ivory/55 sm:mt-3 sm:text-sm sm:leading-6">Thoughtful floral tributes to honour a life and offer comfort, with delivery to the service or family home.</p><a href="#/services/funeral-sympathy" className="mt-2 inline-flex items-center gap-1 text-xs font-semibold sm:mt-6 sm:gap-2 sm:text-sm">Explore service <Icon name="arrow" className="size-3.5 sm:size-4" /></a></div>
                     </article>
                   </div>
@@ -383,7 +384,7 @@ function App() {
 
             <section id="about" className="scroll-mt-20 bg-blush/20 py-24">
               <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 lg:grid-cols-2 lg:px-8">
-                <div className="relative mx-auto max-w-xl pb-10 pr-8"><img src={images.florist} alt="Petals Paradise florist at work" className="aspect-[4/5] w-full rounded-none object-cover" /><div className="absolute bottom-0 right-0 max-w-[15rem] rounded-2xl bg-ivory p-6 shadow-xl"><Icon name="quote" className="size-8 text-gold" /><p className="mt-2 font-serif text-xl leading-6 text-forest">Every occasion deserves something beautiful.</p></div></div>
+                <div className="relative mx-auto max-w-xl pb-10 pr-8"><img src={images.florist} alt="Petals Paradise florist at work" loading="lazy" decoding="async" className="aspect-[4/5] w-full rounded-none object-cover" /><div className="absolute bottom-0 right-0 max-w-[15rem] rounded-2xl bg-ivory p-6 shadow-xl"><Icon name="quote" className="size-8 text-gold" /><p className="mt-2 font-serif text-xl leading-6 text-forest">Every occasion deserves something beautiful.</p></div></div>
                 <div><p className="eyebrow">Our story</p><h2 className="section-title">Rooted in a love for flowers</h2><p className="mt-6 leading-7 text-charcoal/65">Petals Paradise began with a simple belief: flowers have the power to say what words cannot. Today, our team of Nairobi florists helps people celebrate, connect and create unforgettable moments through thoughtful floral design.</p><p className="mt-4 leading-7 text-charcoal/65">Every arrangement is made with creativity, quality blooms and close attention to the details that make it personal.</p><div className="mt-9 grid grid-cols-3 gap-4 border-y border-forest/15 py-6 text-center"><div><strong className="block font-serif text-3xl text-forest">5+</strong><span className="text-xs text-charcoal/50">Skilled florists</span></div><div><strong className="block font-serif text-3xl text-forest">100%</strong><span className="text-xs text-charcoal/50">Made with care</span></div><div><strong className="block font-serif text-3xl text-forest">NBO</strong><span className="text-xs text-charcoal/50">Local delivery</span></div></div></div>
               </div>
             </section>
@@ -455,7 +456,7 @@ function App() {
 
       <CartDrawer />
 
-      <a href={`https://wa.me/${WHATSAPP_PHONE}`} aria-label="Chat with Petals Paradise on WhatsApp" className={`fixed bottom-5 right-5 z-30 size-14 place-items-center rounded-full bg-forest text-ivory shadow-xl transition hover:scale-105 ${route.startsWith("/checkout") ? "hidden" : "grid"}`}><Icon name="whatsapp" className="size-6" /></a>
+      <a href={`https://wa.me/${WHATSAPP_PHONE}`} aria-label="Chat with Petals Paradise on WhatsApp" className={`fixed bottom-5 right-5 z-30 h-12 items-center gap-2 rounded-full bg-forest px-4 text-sm font-semibold text-ivory shadow-xl transition hover:scale-105 hover:bg-forest-light ${route.startsWith("/checkout") ? "hidden" : "inline-flex"}`}><Icon name="whatsapp" className="size-5" /> Chat with us</a>
     </div>
   );
 }
