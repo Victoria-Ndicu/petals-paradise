@@ -108,6 +108,8 @@ export type ApiProductVariant = {
   price?: number | string;
   priceKes?: number | string;
   availability?: boolean | number | string;
+  image?: string | null;
+  imageAlt?: string;
 };
 
 export type ApiPresentation = {

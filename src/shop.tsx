@@ -621,10 +621,14 @@ function ProductModal({ product, onClose }: { product: Product; onClose: () => v
   const { add } = useCart();
   const [qty, setQty] = useState(1);
   const [variantId, setVariantId] = useState(product.variants[0].id);
+  const [previewVariantId, setPreviewVariantId] = useState<number | null>(null);
   const variant = product.variants.find((option) => option.id === variantId) ?? product.variants[0];
+  const previewVariant = product.variants.find((option) => option.id === previewVariantId) ?? variant;
   const presentation = product.presentations[0];
   const price = variant.price;
   const variantUnavailable = variant.available === false;
+  const image = previewVariant.image || product.image;
+  const imageAlt = previewVariant.imageAlt || product.imageAlt || product.name;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -641,7 +645,7 @@ function ProductModal({ product, onClose }: { product: Product; onClose: () => v
       <div className="absolute inset-0 bg-forest/60 backdrop-blur-sm" onClick={onClose} />
       <div className="relative grid max-h-[92dvh] w-full max-w-4xl overflow-y-auto rounded-t-3xl bg-ivory sm:rounded-3xl md:grid-cols-2">
         <button aria-label="Close" onClick={onClose} className="absolute right-4 top-4 z-10 grid size-10 place-items-center rounded-full bg-ivory/90 text-forest"><Ico name="close" className="size-4" /></button>
-        {product.image && <img src={product.image} alt={product.imageAlt} loading="lazy" decoding="async" className="h-64 w-full object-cover md:h-full md:min-h-[32rem]" />}
+        {image && <img src={image} alt={imageAlt} loading="lazy" decoding="async" className="h-64 w-full object-cover md:h-full md:min-h-[32rem]" />}
         <div className="flex flex-col p-6 sm:p-10">
           <p className="eyebrow">{product.category}</p>
           <h2 className="mt-3 font-serif text-4xl leading-none text-forest sm:text-5xl">{product.name}</h2>
@@ -649,14 +653,50 @@ function ProductModal({ product, onClose }: { product: Product; onClose: () => v
           <p className="mt-4 leading-7 text-charcoal/65">{product.description}</p>
           <p className="mt-3 text-sm text-charcoal/50">{product.ingredients} · {product.palette}</p>
           {product.seasonNote && <p className="mt-3 rounded-xl bg-sage/15 px-4 py-3 text-sm text-forest">{product.seasonNote}</p>}
-          <div className="mt-5">
-            <label className="field"><span>Size</span>
-              <select value={variantId} onChange={(event) => setVariantId(Number(event.target.value))}>
-                {product.variants.map((option) => <option key={option.id} value={option.id} disabled={option.available === false}>{option.label} · {money(option.price)}{option.available === false ? " · Unavailable" : ""}</option>)}
-              </select>
-            </label>
+          <div className="mt-6">
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-forest">Choose a size</h3>
+              <span className="text-xs text-charcoal/50">{variant.label}</span>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              {product.variants.map((option) => {
+                const selected = option.id === variantId;
+                const unavailable = option.available === false;
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    disabled={unavailable}
+                    aria-pressed={selected}
+                    onClick={() => setVariantId(option.id)}
+                    onMouseEnter={() => setPreviewVariantId(option.id)}
+                    onMouseLeave={() => setPreviewVariantId(null)}
+                    onFocus={() => setPreviewVariantId(option.id)}
+                    onBlur={() => setPreviewVariantId(null)}
+                    className={`group flex min-w-0 items-center gap-3 rounded-2xl border p-2 text-left transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold disabled:cursor-not-allowed disabled:opacity-45 ${
+                      selected ? "border-forest bg-sage/15 ring-1 ring-forest" : "border-forest/15 bg-white hover:border-forest/45 hover:bg-sage/10"
+                    }`}
+                  >
+                    <span className="size-14 shrink-0 overflow-hidden rounded-xl bg-blush/20">
+                      {(option.image || product.image) && (
+                        <img
+                          src={option.image || product.image}
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                          className="size-full object-cover transition duration-300 group-hover:scale-105"
+                        />
+                      )}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-semibold text-forest">{option.label}</span>
+                      <span className="mt-1 block text-xs text-charcoal/60">{unavailable ? "Unavailable" : money(option.price)}</span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
-          <p className="mt-3 text-xs text-charcoal/50">Occasions: {product.occasions.join(", ")}</p>
           <div className="mt-auto flex items-center gap-3 pt-7">
             <QtyStepper qty={qty} max={product.stock ?? Number.MAX_SAFE_INTEGER} onChange={(q) => setQty(Math.max(1, q))} />
             <Btn disabled={product.stock === 0 || variantUnavailable} onClick={() => { add(product.id, qty, { price, variantId, variantLabel: variant.label, presentation: presentation.id, presentationLabel: presentation.label }); onClose(); }} className="flex-1 !px-4">
