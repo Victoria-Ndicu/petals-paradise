@@ -24,6 +24,8 @@ body {
   font-family: var(--font-sans);
 }
 
+#nl-badge-frame { display: none !important; }
+
 button, a, input, select, textarea { outline-offset: 3px; }
 button, a, select { cursor: pointer; }
 
