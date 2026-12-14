@@ -1321,7 +1321,7 @@ function CheckoutForm({ user }: { user: User }) {
         {
           method: "POST",
           idempotencyKey: paymentIdempotencyKey.current,
-          body: { mpesaPhone: form.mpesaPhone },
+          body: { phoneNumber: form.mpesaPhone },
         },
       );
       setPaymentStatus(response.status ?? "pending");
