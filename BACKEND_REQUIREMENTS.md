@@ -30,7 +30,7 @@ availability, authenticate users, or confirm payments.
 
 | Priority | Finding | Backend implication |
 |---|---|---|
-| Critical | The current order API does not initiate or verify M-Pesa payments. | Add a server-side Daraja STK Push flow and verified callback/status handling before claiming a payment prompt was sent or showing an order as paid. |
+| Critical | Creating an order does not itself initiate or verify an M-Pesa payment. | Keep payment initiation separate, and use verified callback/status handling before showing an order as paid. |
 | Critical | The browser displays an estimated total based on API prices and delivery fees. | Recalculate all prices, delivery fees, totals, and order references on the server from current database records. |
 | High | Passwords are SHA-256 hashed in browser storage, while session identity is just a local user ID. | Implement server-side password hashing and secure server-managed sessions; do not migrate or trust local hashes or local session IDs. |
 | High | Catalogue prices and availability are displayed from the products API but may change before checkout. | Store authoritative availability and variant prices server-side and revalidate them during order placement to prevent stale pricing and overselling. |
@@ -196,27 +196,17 @@ availability when creating an order.
 
 ### 4.5 Payment status and M-Pesa
 
-- The currently supplied API contract does **not** expose an STK Push or other
-  payment-initiation endpoint. `POST /orders` creates an order in
-  `pending_payment`, and staff confirm it using the admin order-status
-  endpoint. The frontend must not claim a payment prompt was sent or show an
-  order as paid while this contract remains in place.
-- The frontend collects `mpesaPhone` and includes it with `POST /orders`, but
-  the backend must add support for this field before deploying that frontend
-  change. To initiate payment, add an authenticated endpoint such as
-  `POST /orders/{id}/payments/mpesa` that validates the order owner and uses
-  the stored/validated phone to request an STK Push. Return a pending payment
-  state; only verified, idempotently processed provider callbacks may mark the
-  order paid. Do not make the order-creation response imply that payment was
-  initiated.
-- Confirm with the business whether customers pay through an M-Pesa till and
-  staff reconcile payments manually, or whether a future Daraja STK Push
-  endpoint is required. Do not send Daraja credentials or payment PINs through
-  the browser.
-- If STK Push is added later, initiate it only on the backend, reconcile
-  callbacks idempotently, verify provider success, and expose an authenticated
-  order/payment-status endpoint. Only verified provider success may mark an
-  order paid.
+- `POST /orders` creates an order in `pending_payment`; it does not initiate
+  payment. After order creation, the frontend calls the authenticated
+  `POST /orders/{id}/payments/mpesa` endpoint with the payer's `mpesaPhone`.
+  A successful response means the prompt was requested, not that payment was
+  confirmed. The frontend should tell the customer to check their phone and
+  enter their M-Pesa PIN.
+- Initiate STK Push only on the backend. Validate the order owner and payer
+  phone, reconcile provider callbacks idempotently, and mark the order
+  `confirmed` only after verified provider success. `GET /orders/{id}` returns
+  the current order/payment status. Never send Daraja credentials or payment
+  PINs through the browser.
 
 ### 4.6 Customer inquiries
 
@@ -272,6 +262,7 @@ must use `credentials: "include"`. JSON requests must set
 | `PATCH /me` | Authenticated | Update any of `name`, `phone`, `email`, `default_delivery_area`, `default_address`. |
 | `POST /orders` | Authenticated | Create a server-priced pending order. Requires a UUID `Idempotency-Key`; accepts the M-Pesa phone number as `mpesaPhone`. |
 | `GET /orders/{id}` | Order owner/staff | Read the caller-owned order; other customers receive 404. |
+| `POST /orders/{id}/payments/mpesa` | Order owner | Start an M-Pesa prompt using `{mpesaPhone}`; a pending response is not payment confirmation. |
 | `POST /orders/{id}/cancel` | Order owner | Cancel only while status is `pending_payment`; no body. |
 | `GET /me/orders` | Authenticated | Read the current customer's order history. |
 | `POST /inquiries` | Public | Persist a customer inquiry; no CSRF header and no `website` field. |
@@ -309,8 +300,7 @@ lead-time and booking-window rules. Resolve the delivery fee from the selected
 area in the database and calculate the final total server-side; never trust a
 fee or total from the browser. Preserve the selected area/date/slot in the
 created order response and order history. Orders remain `pending_payment`
-until staff confirms payment. There is no client-facing payment-initiation
-endpoint in this API contract.
+until a verified M-Pesa callback confirms payment.
 
 Inquiry requests contain `name`, `phone`, `email`, `occasion`, and optional
 `preferredContact` and `details`. Email is required and receives an inquiry

@@ -1250,6 +1250,13 @@ function CheckoutForm({ user }: { user: User }) {
   const [errorFields, setErrorFields] = useState<Record<string, string>>({});
   const [order, setOrder] = useState<CheckoutOrder | null>(null);
   const idempotencyKey = useRef<string | null>(null);
+  const paymentIdempotencyKey = useRef<string | null>(null);
+  const [paymentStatus, setPaymentStatus] = useState<string | null>(null);
+  const [paymentMessage, setPaymentMessage] = useState("");
+  const [paymentError, setPaymentError] = useState("");
+  const [paymentLoading, setPaymentLoading] = useState(false);
+  const [checkingOrder, setCheckingOrder] = useState(false);
+  const [orderStatusError, setOrderStatusError] = useState("");
   const [form, setForm] = useState({
     mpesaPhone: user.phone ? `0${user.phone.slice(3)}` : "",
     recipientName: user.name,
@@ -1304,6 +1311,48 @@ function CheckoutForm({ user }: { user: User }) {
   const minDate = dateAfterDays(area?.leadTimeDays ?? 0);
   const maxDate = dateAfterDays(area?.maxDaysAhead ?? 30);
 
+  async function startMpesaPayment(orderId: string | number) {
+    setPaymentLoading(true);
+    setPaymentError("");
+    try {
+      if (!paymentIdempotencyKey.current) paymentIdempotencyKey.current = crypto.randomUUID();
+      const response = await apiRequest<{ status?: string; message?: string }>(
+        `/orders/${encodeURIComponent(String(orderId))}/payments/mpesa`,
+        {
+          method: "POST",
+          idempotencyKey: paymentIdempotencyKey.current,
+          body: { mpesaPhone: form.mpesaPhone },
+        },
+      );
+      setPaymentStatus(response.status ?? "pending");
+      setPaymentMessage(response.message ?? "Check your phone and enter your M-Pesa PIN.");
+    } catch (requestError) {
+      setPaymentError(requestError instanceof Error ? requestError.message : "We couldn't start the M-Pesa payment.");
+    } finally {
+      setPaymentLoading(false);
+    }
+  }
+
+  async function refreshOrderStatus() {
+    if (!order) return;
+    setCheckingOrder(true);
+    setOrderStatusError("");
+    try {
+      const response = await apiRequest<CheckoutOrder | { order: CheckoutOrder }>(
+        `/orders/${encodeURIComponent(String(order.id))}`,
+      );
+      const updatedOrder = "order" in response ? response.order : response;
+      if (updatedOrder.id === undefined || !updatedOrder.status) {
+        throw new Error("The backend response did not include the order details.");
+      }
+      setOrder(updatedOrder);
+    } catch (requestError) {
+      setOrderStatusError(requestError instanceof Error ? requestError.message : "We couldn't check the order status.");
+    } finally {
+      setCheckingOrder(false);
+    }
+  }
+
   async function submit(e: FormEvent) {
     e.preventDefault();
     setError("");
@@ -1351,6 +1400,7 @@ function CheckoutForm({ user }: { user: User }) {
       setOrder(createdOrder);
       clear();
       window.scrollTo({ top: 0 });
+      await startMpesaPayment(createdOrder.id);
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : "We couldn't place your order. Please try again.");
       setErrorFields(requestError instanceof ApiError ? requestError.fields : {});
@@ -1365,19 +1415,51 @@ function CheckoutForm({ user }: { user: User }) {
   if (order) {
     const ref = order.reference ?? order.order_number ?? `Order ${order.id}`;
     const orderTotal = order.total ?? order.total_amount;
+    const confirmedStatuses = ["confirmed", "paid"];
+    const confirmed = confirmedStatuses.includes(order.status.toLowerCase()) ||
+      confirmedStatuses.includes((order.payment_status ?? "").toLowerCase());
+    const displayedPaymentStatus = order.payment_status ?? paymentStatus;
     return (
       <section className="py-14 sm:py-20">
         <div className="mx-auto max-w-2xl px-5 text-center">
           <span className="mx-auto grid size-20 place-items-center rounded-full bg-forest text-ivory"><Ico name="check" className="size-9" /></span>
           <p className="eyebrow mt-8 justify-center">Order received</p>
           <h1 className="section-title">Thank you, {form.recipientName.split(" ")[0] || "friend"}!</h1>
-          <p className="mx-auto mt-4 max-w-md text-charcoal/60">Your order is <strong>{order.status.replace(/_/g, " ")}</strong>. Payment has not been confirmed yet; our team will update the status once it is received.</p>
+          <p className="mx-auto mt-4 max-w-md text-charcoal/60">
+            Your order is <strong>{order.status.replace(/_/g, " ")}</strong>.{" "}
+            {confirmed
+              ? "Your M-Pesa payment has been confirmed."
+              : paymentMessage || (paymentError
+                ? "No M-Pesa prompt was sent yet."
+                : paymentLoading
+                  ? "Requesting your M-Pesa prompt…"
+                  : "Payment confirmation is pending.")}
+          </p>
           <dl className="mx-auto mt-10 grid max-w-md gap-3 rounded-2xl bg-white p-6 text-left text-sm shadow-sm">
             <div className="flex justify-between gap-4"><dt className="text-charcoal/55">Order number</dt><dd className="font-semibold text-forest">{ref}</dd></div>
             <div className="flex justify-between gap-4"><dt className="text-charcoal/55">Status</dt><dd className="font-semibold capitalize text-forest">{order.status.replace(/_/g, " ")}</dd></div>
+            {displayedPaymentStatus && <div className="flex justify-between gap-4"><dt className="text-charcoal/55">Payment status</dt><dd className="font-semibold capitalize text-forest">{displayedPaymentStatus.replace(/_/g, " ")}</dd></div>}
             {orderTotal !== undefined && <div className="flex justify-between gap-4"><dt className="text-charcoal/55">Order total</dt><dd className="font-semibold text-forest">{money(orderTotal)}</dd></div>}
             <div className="flex justify-between gap-4"><dt className="text-charcoal/55">Delivery</dt><dd className="text-right font-semibold text-forest">{area?.name} · {form.deliveryDate} · {selectedSlot?.label}</dd></div>
           </dl>
+          {paymentError && (
+            <div className="mx-auto mt-5 max-w-md">
+              <p role="alert" className="rounded-xl bg-rose/10 px-4 py-3 text-sm text-rose-dark">
+                The order was created, but we couldn't start its M-Pesa payment: {paymentError}
+              </p>
+              <button type="button" disabled={paymentLoading} onClick={() => startMpesaPayment(order.id)} className="mt-3 text-sm font-semibold text-forest underline disabled:opacity-50">
+                {paymentLoading ? "Starting payment…" : "Try the M-Pesa prompt again"}
+              </button>
+            </div>
+          )}
+          {!confirmed && (
+            <div className="mt-4">
+              <button type="button" disabled={checkingOrder} onClick={refreshOrderStatus} className="text-sm font-semibold text-forest underline disabled:opacity-50">
+                {checkingOrder ? "Checking order status…" : "Check payment status"}
+              </button>
+              {orderStatusError && <p role="alert" className="mt-2 text-sm text-rose-dark">{orderStatusError}</p>}
+            </div>
+          )}
           <div className="mt-10 flex flex-col justify-center gap-3 sm:flex-row">
             <Btn href="#/shop">Continue shopping</Btn>
             <Btn href="#/account" variant="outline">View my orders</Btn>
@@ -1467,7 +1549,7 @@ function CheckoutForm({ user }: { user: User }) {
             <fieldset className="rounded-3xl bg-white p-5 shadow-sm sm:p-8">
               <legend className="sr-only">Payment</legend>
               <h2 className="font-serif text-3xl text-forest">3 · Pay with M-Pesa</h2>
-              <p className="mt-3 flex items-start gap-3 text-sm text-charcoal/65"><Ico name="phone" className="mt-0.5 size-5 shrink-0 text-forest" /> Enter the number you use for M-Pesa. The current API records your order but does not yet send an M-Pesa prompt; payment remains pending until confirmed.</p>
+              <p className="mt-3 flex items-start gap-3 text-sm text-charcoal/65"><Ico name="phone" className="mt-0.5 size-5 shrink-0 text-forest" /> Enter the number you use for M-Pesa. After placing your order, we’ll send a prompt to this number. Enter your M-Pesa PIN to approve payment.</p>
               <label className="field mt-5 max-w-sm"><span>M-Pesa phone number</span><input required type="tel" inputMode="tel" autoComplete="tel" value={form.mpesaPhone} onChange={set("mpesaPhone")} placeholder="0712 345 678" /></label>
               {deliveryLoading && <p className="mt-4 text-sm text-charcoal/55">Loading delivery options…</p>}
               {deliveryError && <p role="alert" className="mt-4 text-sm text-rose-dark">{deliveryError}</p>}
