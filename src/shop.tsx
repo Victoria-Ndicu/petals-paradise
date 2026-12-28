@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
+import "./ServicesPopup.css";
 import {
   apiRequest,
   ApiError,
@@ -709,12 +710,93 @@ function ProductModal({ product, onClose }: { product: Product; onClose: () => v
   );
 }
 
+function OccasionPopup({ onClose }: { onClose: () => void }) {
+  const services = [
+    {
+      title: "Flower maintenance",
+      text: "Regular styling and care for homes, offices and hospitality spaces.",
+      href: "#/services/flower-maintenance",
+      img: "https://images.unsplash.com/photo-1642751652611-bb9a7cad58a3?auto=format&fit=crop&w=180&q=85",
+    },
+    {
+      title: "Events & décor",
+      text: "Weddings, birthdays, baby showers and bespoke tablescapes.",
+      href: "#/services/events-decor",
+      img: "https://images.unsplash.com/photo-1525441273400-056e9c7517b3?auto=format&fit=crop&w=180&q=85",
+    },
+    {
+      title: "Funeral & sympathy",
+      text: "Thoughtful tributes and sympathy flowers with care.",
+      href: "#/services/funeral-sympathy",
+      img: "https://images.unsplash.com/photo-1567418938902-aa650a3eb346?auto=format&fit=crop&w=180&q=85",
+    },
+  ];
+
+  const ref = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    ref.current?.showModal();
+  }, []);
+
+  return (
+    <dialog
+      ref={ref}
+      className="sp"
+      aria-labelledby="sp-title"
+      onClose={onClose}
+      onClick={(event) => event.target === event.currentTarget && onClose()}
+    >
+      <div className="sp-card">
+        <div className="sp-content">
+          <p className="sp-eyebrow">Planning something special?</p>
+          <h2 id="sp-title">Want flowers for <em>an occasion?</em></h2>
+          <p className="sp-intro">Explore our floral services and find the right fit.</p>
+          <ul>
+            {services.map((service) => (
+              <li key={service.title}>
+                <a href={service.href} onClick={onClose}>
+                  <img src={service.img} alt="" width={65} height={65} />
+                  <span><strong>{service.title}</strong><small>{service.text}</small></span>
+                  <b aria-hidden="true">›</b>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <div className="sp-actions">
+            <button type="button" className="sp-keep" onClick={onClose}>Keep browsing</button>
+            <a href="#/shop" className="sp-shop" onClick={onClose}>Shop flowers <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+        <img className="sp-photo" src="/images/bouquet.jpg" alt="Bouquet of dahlias and roses in a green urn" />
+        <button type="button" className="sp-close" aria-label="Close" onClick={onClose}>✕</button>
+      </div>
+    </dialog>
+  );
+}
+
 export function ShopPage() {
   const [category, setCategory] = useState<"All" | Category>("All");
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState("featured");
   const [selected, setSelected] = useState<Product | null>(null);
+  const [occasionPopupOpen, setOccasionPopupOpen] = useState(false);
   const { products, productsLoading, productsError } = useCatalogue();
+
+  const closeOccasionPopup = useCallback(() => {
+    try { sessionStorage.setItem("servicesPopupSeen", "1"); } catch {}
+    setOccasionPopupOpen(false);
+  }, []);
+
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem("servicesPopupSeen")) return;
+    } catch {}
+    const timer = window.setTimeout(() => {
+      try { sessionStorage.setItem("servicesPopupSeen", "1"); } catch {}
+      setOccasionPopupOpen(true);
+    }, 3000);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const visible = useMemo(() => {
     let list = products.filter(
@@ -804,6 +886,7 @@ export function ShopPage() {
         </div>
       </section>
 
+      {occasionPopupOpen && <OccasionPopup onClose={closeOccasionPopup} />}
       {selected && <ProductModal product={selected} onClose={() => setSelected(null)} />}
     </>
   );
