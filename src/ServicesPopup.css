@@ -120,3 +120,20 @@
   .sp-actions { margin-top: 18px; padding-top: 14px; }
   .sp .sp-shop { padding: 12px 22px; }
 }
+
+/* phones */
+@media (max-width: 600px) {
+  .sp { width: min(340px, 88vw); height: fit-content; max-height: 70vh; max-height: 70dvh; }
+  .sp-content { padding: 18px 16px; }
+  .sp .sp-eyebrow { margin-bottom: 8px; font-size: 10px; letter-spacing: .08em; }
+  .sp h2 { margin-bottom: 12px; font-size: 24px; }
+  .sp .sp-intro, .sp small { display: none; }
+  .sp li + li { margin-top: 10px; }
+  .sp li a { gap: 12px; }
+  .sp li img { width: 44px; height: 44px; }
+  .sp strong { margin: 0; font-size: 16px; }
+  .sp-actions { margin-top: 14px; padding-top: 10px; }
+  .sp button { font-size: 14px; }
+  .sp .sp-shop { padding: 10px 16px; }
+  .sp .sp-close { top: 8px; right: 8px; width: 34px; height: 34px; font-size: 15px; }
+}
