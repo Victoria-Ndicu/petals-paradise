@@ -1,22 +1,23 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { ApiError, apiRequest } from "./api";
+import { img } from "./images";
 import { AccountButton, CartButton, CartDrawer, ShopRouter, useCatalogue, useHashRoute, isShopRoute, money, type Product } from "./shop";
 
 const CONTACT_PHONE = "+254112036154";
 const WHATSAPP_PHONE = "254112036154";
 
 const images = {
-  hero: "https://images.unsplash.com/photo-1612526031467-2b6bf1f49961?auto=format&fit=crop&w=1600&q=85",
-  blush: "https://images.unsplash.com/photo-1523693916903-027d144a2b7d?auto=format&fit=crop&w=900&q=85",
-  rose: "https://images.unsplash.com/photo-1644248423203-80e317d78aee?auto=format&fit=crop&w=900&q=85",
-  garden: "https://images.unsplash.com/photo-1567418938902-aa650a3eb346?auto=format&fit=crop&w=900&q=85",
-  white: "https://images.unsplash.com/photo-1674758445398-c2989470fa8a?auto=format&fit=crop&w=900&q=85",
-  event: "https://images.unsplash.com/photo-1525441273400-056e9c7517b3?auto=format&fit=crop&w=1200&q=85",
-  eventDetail: "https://images.unsplash.com/photo-1710587384835-0f3de33d8042?auto=format&fit=crop&w=1000&q=85",
+  hero: "https://images.unsplash.com/photo-1612526031467-2b6bf1f49961",
+  blush: "https://images.unsplash.com/photo-1523693916903-027d144a2b7d",
+  rose: "https://images.unsplash.com/photo-1644248423203-80e317d78aee",
+  garden: "https://images.unsplash.com/photo-1567418938902-aa650a3eb346",
+  white: "https://images.unsplash.com/photo-1674758445398-c2989470fa8a",
+  event: "https://images.unsplash.com/photo-1525441273400-056e9c7517b3",
+  eventDetail: "https://images.unsplash.com/photo-1710587384835-0f3de33d8042",
   babyShower: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTzNn9juTGn3W4a8GecbwYw0x0KeRGhRVMMW9wB_Uq4ow&s=10",
-  birthday: "https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&w=1000&q=85",
-  florist: "https://images.unsplash.com/photo-1642751652611-bb9a7cad58a3?auto=format&fit=crop&w=1000&q=85",
-  arch: "https://images.unsplash.com/photo-1639986098217-17112e22f1ed?auto=format&fit=crop&w=1000&q=85",
+  birthday: "https://images.unsplash.com/photo-1530103862676-de8c9debad1d",
+  florist: "https://images.unsplash.com/photo-1642751652611-bb9a7cad58a3",
+  arch: "https://images.unsplash.com/photo-1639986098217-17112e22f1ed",
   funeralHeart: "https://images.openai.com/static-rsc-4/M99-2HruL0F7k_uz67sfAH09su4rsIJmqKQFpGhMmU5GR9NIPDdU6MfzfsySOxljqM2o_JVnIm1FCc0QMBlbef9e5Qd6eqam126sOwX1ehgNDC3sKLxuwyfsP6Cw1j8QaIdwiGItb-nmug0T65TwlWw3X8Yj_JQPDwiSt_6xHDY?purpose=inline",
 };
 
@@ -143,7 +144,7 @@ function ProductCard({ product }: { product: Product }) {
   return (
     <article className="group flex min-w-0 items-center gap-3 rounded-xl bg-white p-3 shadow-sm ring-1 ring-forest/10 sm:block sm:rounded-none sm:bg-transparent sm:p-0 sm:shadow-none sm:ring-0">
       <div className="relative size-24 shrink-0 overflow-hidden rounded-lg bg-blush/30 sm:aspect-[4/5] sm:size-auto sm:rounded-none">
-        <img src={product.image} alt={product.imageAlt} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 sm:group-hover:scale-105" />
+        <img src={img(product.image, 400)} width={400} height={500} alt={product.imageAlt} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 sm:group-hover:scale-105" />
         {product.tag && <span className="absolute left-1 top-1 rounded-full bg-ivory/90 px-1.5 py-1 text-[0.5rem] font-bold uppercase tracking-wider text-forest backdrop-blur sm:left-4 sm:top-4 sm:px-3 sm:py-1.5 sm:text-[0.65rem] sm:tracking-[0.18em]">{product.tag}</span>}
         <button aria-label={`Save ${product.name}`} className="absolute right-2 top-2 hidden size-10 place-items-center rounded-full bg-ivory/90 text-forest transition hover:bg-white sm:grid"><Icon name="heart" className="size-4" /></button>
       </div>
@@ -162,7 +163,7 @@ function GiftAddOnCard({ product, decorative = false }: { product: Product; deco
   return (
     <a href="#/shop" tabIndex={decorative ? -1 : undefined} className="flex w-64 shrink-0 items-center gap-3 rounded-xl border border-forest/10 bg-white p-3 transition hover:border-gold/60 hover:shadow-sm sm:w-auto">
       {product.image
-        ? <img src={product.image} alt={product.imageAlt} loading="lazy" decoding="async" className="size-16 shrink-0 rounded-lg object-cover" />
+        ? <img src={img(product.image, 200)} width={200} height={200} alt={product.imageAlt} loading="lazy" decoding="async" className="size-16 shrink-0 rounded-lg object-cover" />
         : <span className="grid size-16 shrink-0 place-items-center rounded-lg bg-blush/20 font-serif text-xl text-forest" aria-hidden="true">P</span>}
       <span className="min-w-0 flex-1">
         <span className="block text-[0.6rem] font-bold uppercase tracking-[0.14em] text-rose-dark">Gift or card</span>
@@ -206,7 +207,7 @@ function ServiceDetail({ slug }: { slug: string }) {
           <div className="mt-10 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
             {service.flowers.map((flower) => (
               <article key={flower.title} className="overflow-hidden rounded-2xl bg-white shadow-sm">
-                <img src={flower.image} alt={flower.title} loading="lazy" decoding="async" className="aspect-[4/3] w-full object-cover" />
+                <img src={img(flower.image, 800)} width={800} height={600} alt={flower.title} loading="lazy" decoding="async" className="aspect-[4/3] w-full object-cover" />
                 <div className="p-6">
                   <h3 className="font-serif text-2xl text-forest">{flower.title}</h3>
                   <p className="mt-2 text-sm leading-6 text-charcoal/60">{flower.description}</p>
@@ -319,7 +320,7 @@ function App() {
         ) : (
           <>
             <section className="relative isolate flex min-h-[calc(100svh-7rem)] items-center overflow-hidden bg-forest">
-              <img src={images.hero} alt="Pink and white floral bouquet by Petals Paradise" loading="eager" decoding="async" className="pointer-events-none absolute inset-0 -z-10 h-full w-full object-cover" />
+              <img src={img(images.hero, 1600)} width={1600} height={1000} alt="Pink and white floral bouquet by Petals Paradise" loading="eager" decoding="async" className="pointer-events-none absolute inset-0 -z-10 h-full w-full object-cover" />
               <div className="absolute inset-0 -z-10 bg-forest/60" />
               <div className="mx-auto w-full max-w-7xl px-5 py-16 text-center text-ivory sm:py-20 lg:px-8 lg:py-24">
                 <div className="mx-auto max-w-6xl">
@@ -366,15 +367,15 @@ function App() {
                   <div><p className="eyebrow !text-gold">Beyond the bouquet</p><h2 className="mt-2 font-serif text-3xl leading-tight sm:mt-3 sm:text-6xl">Floral care for spaces and celebrations.</h2><p className="mt-3 text-sm leading-6 text-ivory/60 sm:mt-6 sm:text-base sm:leading-7">Thoughtful floral design for homes, offices, gatherings and special occasions.</p><div className="mt-4 flex flex-wrap gap-3 sm:mt-8"><ButtonLink href="#contact" variant="light" className="!px-4 !py-2.5 text-xs sm:!px-6 sm:!py-3.5 sm:text-sm">Request a quote <Icon name="arrow" className="size-4" /></ButtonLink><a href="/Petals_Paradise_Catalogue.pdf" download="Petals_Paradise_Catalogue.pdf" className="inline-flex items-center rounded-full border border-ivory/70 px-4 py-2.5 text-xs font-semibold text-ivory transition hover:bg-ivory/10 sm:px-6 sm:py-3.5 sm:text-sm">Download our catalogue</a></div></div>
                   <div className="grid gap-2.5 sm:grid-cols-2 sm:gap-5">
                     <article className="group flex overflow-hidden rounded-xl bg-ivory/5 sm:block sm:rounded-2xl">
-                      <div className="h-24 w-24 shrink-0 overflow-hidden sm:h-48 sm:w-auto"><img src={images.florist} alt="Florist maintaining a flower arrangement" loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" /></div>
+                      <div className="h-24 w-24 shrink-0 overflow-hidden sm:h-48 sm:w-auto"><img src={img(images.florist, 400)} width={400} height={400} alt="Florist maintaining a flower arrangement" loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" /></div>
                       <div className="min-w-0 p-3 sm:p-7"><span className="text-[0.58rem] font-bold uppercase tracking-[0.12em] text-gold sm:text-xs sm:tracking-[0.2em]">01 · Ongoing care</span><h3 className="mt-1 font-serif text-lg leading-tight sm:mt-3 sm:text-3xl">Flower maintenance</h3><p className="mt-1 line-clamp-2 text-xs leading-4 text-ivory/55 sm:mt-3 sm:text-sm sm:leading-6">Regular styling, refreshing and care for flowers in your home, office, hotel or restaurant.</p><a href="#/services/flower-maintenance" className="mt-2 inline-flex items-center gap-1 text-xs font-semibold sm:mt-6 sm:gap-2 sm:text-sm">Explore service <Icon name="arrow" className="size-3.5 sm:size-4" /></a></div>
                     </article>
                     <article className="group flex overflow-hidden rounded-xl bg-ivory/5 sm:block sm:translate-y-8 sm:rounded-2xl">
-                      <div className="h-24 w-24 shrink-0 overflow-hidden sm:h-48 sm:w-auto"><img src={images.event} alt="Elegant event table decorated with flowers" loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" /></div>
+                      <div className="h-24 w-24 shrink-0 overflow-hidden sm:h-48 sm:w-auto"><img src={img(images.event, 400)} width={400} height={400} alt="Elegant event table decorated with flowers" loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" /></div>
                       <div className="min-w-0 p-3 sm:p-7"><span className="text-[0.58rem] font-bold uppercase tracking-[0.12em] text-gold sm:text-xs sm:tracking-[0.2em]">02 · Bespoke design</span><h3 className="mt-1 font-serif text-lg leading-tight sm:mt-3 sm:text-3xl">Events & décor</h3><p className="mt-1 line-clamp-2 text-xs leading-4 text-ivory/55 sm:mt-3 sm:text-sm sm:leading-6">From bridal florals to baby showers, birthday parties and tablescapes, we design every detail around your story.</p><a href="#/services/events-decor" className="mt-2 inline-flex items-center gap-1 text-xs font-semibold sm:mt-6 sm:gap-2 sm:text-sm">Explore service <Icon name="arrow" className="size-3.5 sm:size-4" /></a></div>
                     </article>
                     <article className="group flex overflow-hidden rounded-xl bg-ivory/5 sm:block sm:rounded-2xl">
-                      <div className="h-24 w-24 shrink-0 overflow-hidden sm:h-48 sm:w-auto"><img src={images.funeralHeart} alt="Heart-shaped white funeral flower tribute" loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" /></div>
+                      <div className="h-24 w-24 shrink-0 overflow-hidden sm:h-48 sm:w-auto"><img src={img(images.funeralHeart, 400)} width={400} height={400} alt="Heart-shaped white funeral flower tribute" loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" /></div>
                       <div className="min-w-0 p-3 sm:p-7"><span className="text-[0.58rem] font-bold uppercase tracking-[0.12em] text-gold sm:text-xs sm:tracking-[0.2em]">03 · With care</span><h3 className="mt-1 font-serif text-lg leading-tight sm:mt-3 sm:text-3xl">Funeral & sympathy flowers</h3><p className="mt-1 line-clamp-2 text-xs leading-4 text-ivory/55 sm:mt-3 sm:text-sm sm:leading-6">Thoughtful floral tributes to honour a life and offer comfort, with delivery to the service or family home.</p><a href="#/services/funeral-sympathy" className="mt-2 inline-flex items-center gap-1 text-xs font-semibold sm:mt-6 sm:gap-2 sm:text-sm">Explore service <Icon name="arrow" className="size-3.5 sm:size-4" /></a></div>
                     </article>
                   </div>
@@ -384,7 +385,7 @@ function App() {
 
             <section id="about" className="scroll-mt-20 bg-blush/20 py-24">
               <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 lg:grid-cols-2 lg:px-8">
-                <div className="relative mx-auto max-w-xl pb-10 pr-8"><img src={images.florist} alt="Petals Paradise florist at work" loading="lazy" decoding="async" className="aspect-[4/5] w-full rounded-none object-cover" /><div className="absolute bottom-0 right-0 max-w-[15rem] rounded-2xl bg-ivory p-6 shadow-xl"><Icon name="quote" className="size-8 text-gold" /><p className="mt-2 font-serif text-xl leading-6 text-forest">Every occasion deserves something beautiful.</p></div></div>
+                <div className="relative mx-auto max-w-xl pb-10 pr-8"><img src={img(images.florist, 800)} width={800} height={1000} alt="Petals Paradise florist at work" loading="lazy" decoding="async" className="aspect-[4/5] w-full rounded-none object-cover" /><div className="absolute bottom-0 right-0 max-w-[15rem] rounded-2xl bg-ivory p-6 shadow-xl"><Icon name="quote" className="size-8 text-gold" /><p className="mt-2 font-serif text-xl leading-6 text-forest">Every occasion deserves something beautiful.</p></div></div>
                 <div><p className="eyebrow">Our story</p><h2 className="section-title">Rooted in a love for flowers</h2><p className="mt-6 leading-7 text-charcoal/65">Petals Paradise began with a simple belief: flowers have the power to say what words cannot. Today, our team of Nairobi florists helps people celebrate, connect and create unforgettable moments through thoughtful floral design.</p><p className="mt-4 leading-7 text-charcoal/65">Every arrangement is made with creativity, quality blooms and close attention to the details that make it personal.</p><div className="mt-9 grid grid-cols-3 gap-4 border-y border-forest/15 py-6 text-center"><div><strong className="block font-serif text-3xl text-forest">5+</strong><span className="text-xs text-charcoal/50">Skilled florists</span></div><div><strong className="block font-serif text-3xl text-forest">100%</strong><span className="text-xs text-charcoal/50">Made with care</span></div><div><strong className="block font-serif text-3xl text-forest">NBO</strong><span className="text-xs text-charcoal/50">Local delivery</span></div></div></div>
               </div>
             </section>

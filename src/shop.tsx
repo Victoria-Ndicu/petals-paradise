@@ -11,6 +11,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import "./ServicesPopup.css";
+import { img } from "./images";
 import {
   apiRequest,
   ApiError,
@@ -544,7 +545,7 @@ export function CartDrawer() {
                 <ul className="flex-1 divide-y divide-forest/10 overflow-y-auto px-5 sm:px-6">
                   {lines.map(({ product, qty, key, variantLabel, presentationLabel }) => (
                     <li key={key} className="flex gap-4 py-5">
-                      <img src={product.image} alt={product.imageAlt} loading="lazy" decoding="async" className="size-20 shrink-0 object-cover sm:size-24" />
+                      <img src={img(product.image, 200)} width={200} height={200} alt={product.imageAlt} loading="lazy" decoding="async" className="size-20 shrink-0 object-cover sm:size-24" />
                       <div className="flex min-w-0 flex-1 flex-col">
                         <div className="flex items-start justify-between gap-2">
                           <h3 className="font-serif text-xl leading-tight text-forest">{product.name}</h3>
@@ -583,7 +584,7 @@ function ShopCard({ product, onOpen }: { product: Product; onOpen: () => void })
   return (
     <article className="group flex min-w-0 gap-3 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-forest/10 transition hover:shadow-md sm:gap-5 sm:p-4">
       <button onClick={onOpen} className="relative aspect-square w-24 shrink-0 overflow-hidden rounded-xl bg-blush/30 text-left sm:w-32 md:w-40" aria-label={`View ${product.name}`}>
-        {product.image && <img src={product.image} alt={product.imageAlt} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />}
+        {product.image && <img src={img(product.image, 400)} width={400} height={400} alt={product.imageAlt} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />}
         {product.tag && <span className="absolute left-1.5 top-1.5 rounded-full bg-ivory/90 px-2 py-1 text-[0.55rem] font-bold uppercase tracking-wider text-forest backdrop-blur sm:left-2 sm:top-2 sm:text-[0.65rem]">{product.tag}</span>}
         {product.stock !== null && product.stock > 0 && product.stock <= 5 && <span className="absolute inset-x-1 bottom-1 rounded-full bg-rose px-1.5 py-1 text-[0.5rem] font-bold uppercase leading-tight text-ivory sm:inset-x-2 sm:bottom-2 sm:px-2 sm:text-[0.65rem]">Only {product.stock} left</span>}
       </button>
@@ -646,7 +647,7 @@ function ProductModal({ product, onClose }: { product: Product; onClose: () => v
       <div className="absolute inset-0 bg-forest/60 backdrop-blur-sm" onClick={onClose} />
       <div className="relative grid max-h-[92dvh] w-full max-w-4xl overflow-y-auto rounded-t-3xl bg-ivory sm:rounded-3xl md:grid-cols-2">
         <button aria-label="Close" onClick={onClose} className="absolute right-4 top-4 z-10 grid size-10 place-items-center rounded-full bg-ivory/90 text-forest"><Ico name="close" className="size-4" /></button>
-        {image && <img src={image} alt={imageAlt} loading="lazy" decoding="async" className="h-64 w-full object-cover md:h-full md:min-h-[32rem]" />}
+        {image && <img src={img(image, 1200)} width={1200} height={1000} alt={imageAlt} loading="lazy" decoding="async" className="h-64 w-full object-cover md:h-full md:min-h-[32rem]" />}
         <div className="flex flex-col p-6 sm:p-10">
           <p className="eyebrow">{product.category}</p>
           <h2 className="mt-3 font-serif text-4xl leading-none text-forest sm:text-5xl">{product.name}</h2>
@@ -681,8 +682,10 @@ function ProductModal({ product, onClose }: { product: Product; onClose: () => v
                     <span className="size-14 shrink-0 overflow-hidden rounded-xl bg-blush/20">
                       {(option.image || product.image) && (
                         <img
-                          src={option.image || product.image}
+                          src={img(option.image || product.image, 160)}
                           alt=""
+                          width={160}
+                          height={160}
                           loading="lazy"
                           decoding="async"
                           className="size-full object-cover transition duration-300 group-hover:scale-105"
@@ -716,19 +719,19 @@ function OccasionPopup({ onClose }: { onClose: () => void }) {
       title: "Flower maintenance",
       text: "Regular styling and care for homes, offices and hospitality spaces.",
       href: "#/services/flower-maintenance",
-      img: "https://images.unsplash.com/photo-1642751652611-bb9a7cad58a3?auto=format&fit=crop&w=180&q=85",
+      img: "https://images.unsplash.com/photo-1642751652611-bb9a7cad58a3",
     },
     {
       title: "Events & décor",
       text: "Weddings, birthdays, baby showers and bespoke tablescapes.",
       href: "#/services/events-decor",
-      img: "https://images.unsplash.com/photo-1525441273400-056e9c7517b3?auto=format&fit=crop&w=180&q=85",
+      img: "https://images.unsplash.com/photo-1525441273400-056e9c7517b3",
     },
     {
       title: "Funeral & sympathy",
       text: "Thoughtful tributes and sympathy flowers with care.",
       href: "#/services/funeral-sympathy",
-      img: "https://images.unsplash.com/photo-1567418938902-aa650a3eb346?auto=format&fit=crop&w=180&q=85",
+      img: "https://images.unsplash.com/photo-1567418938902-aa650a3eb346",
     },
   ];
 
@@ -755,7 +758,7 @@ function OccasionPopup({ onClose }: { onClose: () => void }) {
             {services.map((service) => (
               <li key={service.title}>
                 <a href={service.href} onClick={onClose}>
-                  <img src={service.img} alt="" width={65} height={65} />
+                  <img src={img(service.img, 160)} alt="" width={160} height={160} loading="lazy" decoding="async" />
                   <span><strong>{service.title}</strong><small>{service.text}</small></span>
                   <b aria-hidden="true">›</b>
                 </a>
@@ -767,7 +770,7 @@ function OccasionPopup({ onClose }: { onClose: () => void }) {
             <a href="#/shop" className="sp-shop" onClick={onClose}>Shop flowers <span aria-hidden="true">→</span></a>
           </div>
         </div>
-        <img className="sp-photo" src="/images/bouquet.jpg" alt="Bouquet of dahlias and roses in a green urn" />
+        <img className="sp-photo" src={img("/images/bouquet.jpg", 1200)} width={1200} height={1500} alt="Bouquet of dahlias and roses in a green urn" loading="lazy" decoding="async" />
         <button type="button" className="sp-close" aria-label="Close" onClick={onClose}>✕</button>
       </div>
     </dialog>
@@ -1650,7 +1653,7 @@ function CheckoutForm({ user }: { user: User }) {
             <ul className="mt-4 divide-y divide-forest/10">
               {lines.map(({ product, qty, key, variantLabel, presentationLabel }) => (
                 <li key={key} className="flex gap-4 py-4">
-                  <img src={product.image} alt={product.imageAlt} loading="lazy" decoding="async" className="size-16 shrink-0 object-cover" />
+                  <img src={img(product.image, 160)} width={160} height={160} alt={product.imageAlt} loading="lazy" decoding="async" className="size-16 shrink-0 object-cover" />
                   <div className="min-w-0 flex-1">
                     <p className="font-serif text-lg leading-tight text-forest">{product.name}</p>
                     <p className="mt-1 text-xs text-charcoal/50">{variantLabel} · {presentationLabel}</p>

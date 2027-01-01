@@ -1,2 +1,7 @@
 [images]
-  remote_images = ['https://br-proud-king-a1yc5q9m\.storage\.c-1\.ap-southeast-1\.aws\.neon\.tech/.*']
+  remote_images = [
+    'https://br-proud-king-a1yc5q9m\.storage\.c-1\.ap-southeast-1\.aws\.neon\.tech/.*',
+    'https://images\.unsplash\.com/.*',
+    'https://encrypted-tbn0\.gstatic\.com/.*',
+    'https://images\.openai\.com/.*'
+  ]
